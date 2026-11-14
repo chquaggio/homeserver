@@ -1,20 +1,49 @@
-title: Home is where Quoggio is
-# startUrl: https://custom.url
+title: HOMESERVER
+language: it
+theme: dark
+color: zinc
 background:
   image: /images/bg.png
-  blur: xs
-  opacity: 40
-color: zinc
-useEqualHeights: true
-theme: dark # or light
-# statusStyle: "dot"
+  opacity: 14
+headerStyle: boxed
+statusStyle: dot
+hideVersion: true
+useEqualHeights: false
 quicklaunch:
   searchDescriptions: true
   hideInternetSearch: true
   showSearchSuggestions: true
   hideVisitURL: true
   provider: google
+
+# Group names must be unique across tabs: a group appears in the tab its layout entry names.
 layout:
-  Utilities:
+  App:
+    tab: Home
     style: row
-    columns: 4
+    columns: 6
+  Casa:
+    tab: Home
+    header: false
+  Media:
+    tab: Home
+    header: false
+  Fuori:
+    tab: Home
+    header: false
+  Arr:
+    tab: Media
+  Libreria:
+    tab: Media
+  Stato:
+    tab: Server
+    style: row
+    columns: 2
+  Utility:
+    tab: Server
+  Infrastruttura:
+    tab: Server
+  Download:
+    tab: Server
+  Media server:
+    tab: Server

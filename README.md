@@ -81,7 +81,7 @@ Each service is defined in `roles/containers/tasks/<service>.yml`. Where the hos
 
 | Service | Port | Description |
 |---|---|---|
-| **Homepage** | `:3000` | Dashboard with a tile for every service |
+| **Homepage** | `:3000` | Dashboard in three tabs: Home holds the launcher, the Mealie meal plan, the Spesatracker shopping list, the Sonarr and Radarr calendar, Google Calendar, Google News and a TradingView market chart; Media holds the widgets of the *arr and library apps; Server holds the Beszel and WUD widgets and a status row for every container |
 | **Immich** | `:2283` | Photo and video library, which runs as `immich-server` with `immich-machine-learning` for face recognition and smart search |
 | **Actual Budget** | `:5006` | Personal finance, in the container `actualbudget` |
 | **Trilium** | `:5050→8080` | Notes |

@@ -1,14 +1,133 @@
+/* "Grafite": graphite surfaces, colour only for state, monospace for names and numbers. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+:root {
+  --g-card: linear-gradient(145deg, #121215, #0b0b0d);
+  --g-line: rgba(255, 255, 255, 0.085);
+  --g-fill: rgba(255, 255, 255, 0.03);
+  --g-text: #e8e8e6;
+  --g-strong: #f2f2ef;
+  --g-muted: #8b8b91;
+  --g-ok: #74d99f;
+  --g-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body,
+#page_wrapper {
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--g-text);
+}
+
+/* Header */
+#information-widgets {
+  background: var(--g-card) !important;
+  border: 1px solid var(--g-line);
+  border-radius: 12px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#information-widgets,
+#information-widgets input,
+#information-widgets .information-widget-resource {
+  font-family: var(--g-mono);
+}
+.information-widget-greeting span {
+  font-family: var(--g-mono);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--g-strong);
+}
+
+/* Date and weather each get one accent, so they read apart from the metrics. */
+.information-widget-datetime span {
+  color: #e2bd76 !important;
+}
+.information-widget-openmeteo .primary-text,
+.information-widget-openmeteo svg {
+  color: #8cc4e6 !important;
+}
+.information-widget-openmeteo .secondary-text {
+  color: #6f98b3 !important;
+}
+
+/* Tabs */
+#myTab,
+ul[role="tablist"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#myTab li,
+ul[role="tablist"] li {
+  height: 3rem;
+}
+button[role="tab"] {
+  font-family: var(--g-mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--g-muted);
+  background: var(--g-card) !important;
+  border: 1px solid var(--g-line);
+  border-radius: 10px;
+}
+button[role="tab"][aria-selected="true"] {
+  color: var(--g-strong);
+  box-shadow: inset 0 -2px var(--g-ok);
+}
+
+/* Groups: min-width 0 lets three columns share a row even when a feed title is long. */
+.services-group {
+  min-width: 0;
+}
+.service-group-name,
+.services-group h2 {
+  font-family: var(--g-mono);
+  font-size: 11.5px !important;
+  font-weight: 500;
+  line-height: 1.4 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--g-muted);
+}
+
+/* Cards */
+.service-card {
+  background: var(--g-card) !important;
+  border: 1px solid var(--g-line);
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.service-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
 .service-name {
-    font-size: 1.175rem;
-    line-height: 1.55rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ededeb;
 }
-
-.service-group-name {
-  font-size: 1.85rem;
-  line-height: 1.95rem;
-}
-
 .service-description {
-  font-size: .95rem;
-  line-height: 1.1rem;
+  font-size: 12px;
+  color: var(--g-muted) !important;
+}
+.service-block {
+  background: var(--g-fill) !important;
+  border-radius: 7px !important;
+}
+.service-block-value {
+  font-family: var(--g-mono);
+  font-weight: 500 !important;
+  color: #ededeb;
+}
+.service-block-label {
+  font-size: 10.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em;
+  color: var(--g-muted);
+}
+
+/* The TradingView chart plus six symbols need more room than the iframe widget's height classes give. */
+iframe[src*="tradingview-widget.com"] {
+  height: 620px !important;
 }

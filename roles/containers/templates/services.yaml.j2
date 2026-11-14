@@ -1,83 +1,252 @@
 ---
-- Utilities:
-    - Actual:
-        icon: actual-budget.png
-        href: https://actual.{{ public_domain }}
-        description: Gestisce i sordi
+{#
+  Three tabs, set in settings.yaml → layout:
+  - Home: the launcher (App) and three columns of panels (Casa, Media, Fuori).
+  - Media: the widgets of the *arr and library apps that Home leaves out.
+  - Server: the Beszel and WUD widgets, then one status row per container.
+  A service may appear in several groups; the calendar integrations point at the
+  Sonarr and Radarr entries of the Media group.
+#}
+{% set tradingview = {
+  "colorTheme": "dark", "isTransparent": true, "locale": "it", "dateRange": "3M",
+  "showChart": true, "showSymbolLogo": false, "showFloatingTooltip": false,
+  "width": "100%", "height": "100%",
+  "plotLineColorGrowing": "#74d99f", "plotLineColorFalling": "#e07a6f",
+  "belowLineFillColorGrowing": "rgba(116,217,159,0.08)", "belowLineFillColorGrowingBottom": "rgba(116,217,159,0)",
+  "belowLineFillColorFalling": "rgba(224,122,111,0.08)", "belowLineFillColorFallingBottom": "rgba(224,122,111,0)",
+  "gridLineColor": "rgba(255,255,255,0)", "scaleFontColor": "#8b8b91", "symbolActiveColor": "rgba(255,255,255,0.05)",
+  "tabs": [{"title": "Borsa", "symbols": [
+    {"s": "XETR:EUNL", "d": "SWDA"},
+    {"s": "XETR:EUNA", "d": "AGGH"},
+    {"s": "XETR:XEON", "d": "XEON"},
+    {"s": "INDEX:FTSEMIB", "d": "FTSE MIB"},
+    {"s": "FX_IDC:EURUSD", "d": "EUR/USD"},
+    {"s": "TVC:GOLD", "d": "Oro"}
+  ]}]
+} %}
+{#  Server tab rows: name, icon, container, link (none when the container has no UI). #}
+{% set server_groups = {
+  "Utility": [
+    ["Actual", "actual-budget.png", "actualbudget", "https://actual." ~ public_domain],
+    ["Vaultwarden", "vaultwarden.png", "vaultwarden", vaultwarden_url],
+    ["Trilium", "trilium.png", "trilium", "https://trilium." ~ public_domain],
+    ["Spesatracker", "shopify.png", "spesatracker", "http://" ~ inventory_hostname ~ ":8400"],
+    ["Mealie", "mealie.png", "mealie", "http://" ~ inventory_hostname ~ ":9925"],
+    ["FantaQuoggio", "mdi-soccer", "fantaquoggio", fantaquoggio_url],
+    ["FantaQuoggio Airflow", "apache-airflow.png", "fantaquoggio-airflow-apiserver", "http://" ~ tailscale_ip ~ ":8420"],
+    ["Karutuogg", "mdi-cards", "karutuogg-web", "https://karutuogg." ~ public_domain],
+  ],
+  "Infrastruttura": [
+    ["Beszel", "beszel.png", "beszel", "http://" ~ inventory_hostname ~ ":8090"],
+    ["WUD", "sh-wud.png", "wud", "http://" ~ inventory_hostname ~ ":3004"],
+    ["Zerobyte", "zerobyte.png", "zerobyte", "http://" ~ inventory_hostname ~ ":4096"],
+    ["MCP Server", "mdi-robot-outline", "mymcp", none],
+  ],
+  "Download": [
+    ["Sonarr", "sonarr.png", "sonarr", "http://" ~ inventory_hostname ~ ":8989"],
+    ["Radarr", "radarr.png", "radarr", "http://" ~ inventory_hostname ~ ":7878"],
+    ["Bazarr", "bazarr.png", "bazarr", "http://" ~ inventory_hostname ~ ":6767"],
+    ["Jellyseerr", "jellyseerr.png", "seerr", "http://" ~ inventory_hostname ~ ":5055"],
+    ["Prowlarr", "prowlarr.png", "prowlarr", "http://" ~ inventory_hostname ~ ":9696"],
+    ["FlareSolverr", "flaresolverr.png", "flaresolverr", none],
+    ["VibraVid", "mdi-movie-open", "vibravid", "http://" ~ inventory_hostname ~ ":8001"],
+    ["qBittorrent", "qbittorrent.png", "qbittorrent", "http://" ~ inventory_hostname ~ ":8585"],
+    ["Gluetun", "gluetun.png", "gluetun", none],
+  ],
+  "Media server": [
+    ["Jellyfin", "jellyfin.png", "jellyfin", "https://jellyfin." ~ public_domain],
+    ["Immich", "immich.png", "immich-server", "http://" ~ inventory_hostname ~ ":2283"],
+    ["Calibre-Web Automated", "calibre-web.png", "calibre-web-automated", "http://" ~ inventory_hostname ~ ":8083"],
+  ],
+} %}
+- App:
+    - Beszel:
+        icon: beszel.png
+        href: http://{{ inventory_hostname }}:8090
         server: server-docker
-        container: actualbudget
-        statusStyle: "dot"
-        showStats: true
-
-    - Vaultwarden:
-        icon: vaultwarden.png
-        href: {{ vaultwarden_url }}
-        description: Gestore di password e secret
-        server: server-docker
-        container: vaultwarden
-        statusStyle: "dot"
-        showStats: true
-
+        container: beszel
     - Trilium:
         icon: trilium.png
         href: https://trilium.{{ public_domain }}
-        description: Note taking app
         server: server-docker
         container: trilium
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: trilium
-          url: http://trilium:8080
-          key: "{{ trilium_token }}"
-
-    - zerobyte:
-        icon: zerobyte.png
-        href: http://{{ inventory_hostname }}:4096
-        description: backup
+    - Actual:
+        icon: actual-budget.png
+        href: https://actual.{{ public_domain }}
         server: server-docker
-        container: zerobyte
-        statusStyle: "dot"
-        showStats: true
-
-    - beszel:
-        icon: beszel.png
-        href: http://{{ inventory_hostname }}:8090
-        description: monitoring
-        server: server-docker
-        container: beszel
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: beszel
-          url: http://beszel:8090
-          username: "{{ beszel_user }}"
-          password: "{{ beszel_password }}"
-          systemId: "{{ beszel_sid }}"
-          version: 2
-
+        container: actualbudget
     - WUD:
         icon: sh-wud.png
         href: http://{{ inventory_hostname }}:3004
-        description: Aggiornamenti immagini disponibili
         server: server-docker
         container: wud
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: whatsupdocker
-          url: http://wud:3000
-          username: "{{ wud_user }}"
-          password: "{{ wud_password }}"
+    - FantaQuoggio:
+        icon: mdi-soccer
+        href: {{ fantaquoggio_url }}
+        server: server-docker
+        container: fantaquoggio
+    - Immich:
+        icon: immich.png
+        href: http://{{ inventory_hostname }}:2283
+        server: server-docker
+        container: immich-server
 
-    - qBitTorrent:
+- Casa:
+    - Oggi a tavola:
+        icon: mealie.png
+        href: http://{{ inventory_hostname }}:9925
+        widget:
+          type: customapi
+          url: http://mealie:9000/api/households/mealplans/today
+          headers:
+            Authorization: "Bearer {{ mealie_key }}"
+          display: dynamic-list
+          mappings:
+            name: recipe.name
+            label: entryType
+    - Lista della spesa:
+        icon: shopify.png
+        href: http://{{ inventory_hostname }}:8400
+        widget:
+          type: customapi
+          url: http://spesatracker:8400/api/shopping-list
+          display: dynamic-list
+          mappings:
+            items: items
+            name: name
+            label: quantity
+            limit: 8
+    - In arrivo:
+        icon: mdi-calendar-clock
+        widget:
+          type: calendar
+          view: agenda
+          maxEvents: 6
+          integrations:
+            - type: sonarr
+              service_group: Media
+              service_name: Sonarr
+              color: sky
+            - type: radarr
+              service_group: Media
+              service_name: Radarr
+              color: amber
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: https://jellyfin.{{ public_domain }}
+        description: Libreria
+        server: server-docker
+        container: jellyfin
+        widget:
+          type: jellyfin
+          url: http://jellyfin:8096
+          key: "{{ jellyfin_key }}"
+          version: 2
+          enableBlocks: true
+          enableNowPlaying: false
+    - Sonarr:
+        icon: sonarr.png
+        href: http://{{ inventory_hostname }}:8989
+        description: Serie TV
+        server: server-docker
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{ sonarr_key }}"
+    - Radarr:
+        icon: radarr.png
+        href: http://{{ inventory_hostname }}:7878
+        description: Film
+        server: server-docker
+        container: radarr
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: "{{ radarr_key }}"
+    - qBittorrent:
         icon: qbittorrent.png
         href: http://{{ inventory_hostname }}:8585
-        description: Attento ai pornazzi
+        description: Download via VPN
         server: server-docker
         container: qbittorrent
-        statusStyle: "dot"
-        showStats: true
+        widget:
+          type: qbittorrent
+          url: http://qbittorrent:8585
+          username: "{{ qb_user }}"
+          password: "{{ qb_password }}"
+
+- Fuori:
+    - Agenda:
+        icon: mdi-calendar
+        widget:
+          type: calendar
+          view: agenda
+          maxEvents: 5
+          showTime: true
+          timezone: Europe/Rome
+          integrations:
+            - type: ical
+              name: Google Calendar
+              url: "{{ homepage_gcal_ical_url }}"
+              color: zinc
+    - Notizie:
+        icon: mdi-newspaper-variant-outline
+        href: https://news.google.com/?hl=it&gl=IT&ceid=IT:it
+        widget:
+          type: feed
+          url: https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it
+          maxItems: 6
+          images: false
+    - Borsa:
+        icon: mdi-chart-line
+        widget:
+          type: iframe
+          name: borsa
+          src: "https://www.tradingview-widget.com/embed-widget/market-overview/?locale=it#{{ tradingview | to_json(separators=(',', ':')) | urlencode }}"
+          classes: h-96
+          allowScrolling: "no"
+          allowFullscreen: false
+
+- Arr:
+    - Jellyseerr:
+        icon: jellyseerr.png
+        href: http://{{ inventory_hostname }}:5055
+        description: Richieste
+        server: server-docker
+        container: seerr
+        widget:
+          type: jellyseerr
+          url: http://seerr:5055
+          key: "{{ jellyseerr_key }}"
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://{{ inventory_hostname }}:9696
+        description: Indexer
+        server: server-docker
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: "{{ prowlarr_key }}"
+    - Bazarr:
+        icon: bazarr.png
+        href: http://{{ inventory_hostname }}:6767
+        description: Sottotitoli
+        server: server-docker
+        container: bazarr
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: "{{ bazarr_key }}"
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://{{ inventory_hostname }}:8585
+        description: Download via VPN
+        server: server-docker
+        container: qbittorrent
         widget:
           type: qbittorrent
           url: http://qbittorrent:8585
@@ -86,182 +255,35 @@
           enableLeechProgress: true
           enableLeechSize: true
 
-    - Gluetun:
-        icon: gluetun.png
-        description: VPN Proton per qBittorrent
-        server: server-docker
-        container: gluetun
-        statusStyle: "dot"
-        showStats: true
-
-    - Spesatracker:
-        icon: shopify.png
-        href: http://{{ inventory_hostname }}:8400
-        description: Mangiare costa caro
-        server: server-docker
-        container: spesatracker
-        statusStyle: "dot"
-        showStats: true
-
-    - karutuogg:
-        icon: mdi-cards
-        href: https://karutuogg.{{ public_domain }}
-        description: Il gioco di carte del tunnel
-        server: server-docker
-        container: karutuogg-web
-        statusStyle: "dot"
-        showStats: true
-
-    - FantaQuoggio:
-        icon: mdi-soccer
-        href: {{ fantaquoggio_url }}
-        description: Asta e formazione, con la matematica
-        server: server-docker
-        container: fantaquoggio
-        statusStyle: "dot"
-        showStats: true
-
-    - FantaQuoggio Airflow:
-        icon: sh-apache-airflow
-        href: http://{{ tailscale_ip }}:8420
-        description: La pipeline dei Round
-        server: server-docker
-        container: fantaquoggio-airflow-apiserver
-        statusStyle: "dot"
-        showStats: true
-
-    - Mealie:
-        icon: mealie.png
-        href: http://{{ inventory_hostname }}:9925
-        description: Pasta al salame?
-        server: server-docker
-        container: mealie
-        statusStyle: "dot"
-        showStats: true
-
-
-- Arr:
-    - Sonarr:
-        icon: sonarr.png
-        href: http://{{ inventory_hostname }}:8989
-        description: Scarica serie tv
-        server: server-docker
-        container: sonarr
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: sonarr
-          url: http://sonarr:8989
-          key: "{{ sonarr_key }}"
-          enableQueue: true
-
-    - Radarr:
-        icon: radarr.png
-        href: http://{{ inventory_hostname }}:7878
-        description: Scarica film
-        server: server-docker
-        container: radarr
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: radarr
-          url: http://radarr:7878
-          key: "{{ radarr_key }}"
-          enableQueue: true
-
-    - Bazarr:
-        icon: bazarr.png
-        href: http://{{ inventory_hostname }}:6767
-        description: THEBOAZAAARRR
-        server: server-docker
-        container: bazarr
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: bazarr
-          url: http://bazarr:6767
-          key: "{{ bazarr_key }}"
-
-    - Jellyseerr:
-        icon: jellyseerr.png
-        href: http://{{ inventory_hostname }}:5055
-        description: Chiedi e ti sarà dato
-        server: server-docker
-        container: seerr
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: jellyseerr
-          url: http://seerr:5055
-          key: "{{ jellyseerr_key }}"
-
-    - Prowlarr:
-        icon: prowlarr.png
-        href: http://{{ inventory_hostname }}:9696
-        description: Lo smistatore
-        server: server-docker
-        container: prowlarr
-        statusStyle: "dot"
-        showStats: true
-        widget:
-          type: prowlarr
-          url: http://prowlarr:9696
-          key: "{{ prowlarr_key }}"
-
-    - FlareSolverr:
-        icon: flaresolverr.png
-        description: Sblocca Cloudflare per Prowlarr
-        server: server-docker
-        container: flaresolverr
-        statusStyle: "dot"
-        showStats: true
-
-    - VibraVid:
-        icon: mdi-movie-open
-        href: http://{{ inventory_hostname }}:8001
-        description: Scarica dallo streaming per Sonarr/Radarr
-        server: server-docker
-        container: vibravid
-        statusStyle: "dot"
-        showStats: true
-
-- Media:
+- Libreria:
     - Jellyfin:
         icon: jellyfin.png
         href: https://jellyfin.{{ public_domain }}
-        description: Pezzotto
+        description: In riproduzione
         server: server-docker
         container: jellyfin
-        statusStyle: "dot"
-        showStats: true
         widget:
           type: jellyfin
           url: http://jellyfin:8096
           key: "{{ jellyfin_key }}"
-          enableBlocks: true
+          version: 2
+          enableBlocks: false
           enableNowPlaying: true
           enableUser: true
           enableMediaControl: false
           showEpisodeNumber: true
-          expandOneStreamToTwoRows: false
-
     - Calibre-Web Automated:
         icon: calibre-web.png
         href: http://{{ inventory_hostname }}:8083
         description: Ebook e OPDS per il Kobo
         server: server-docker
         container: calibre-web-automated
-        statusStyle: "dot"
-        showStats: true
-
     - Immich:
         icon: immich.png
         href: http://{{ inventory_hostname }}:2283
         description: Foto e ricordi
         server: server-docker
         container: immich-server
-        statusStyle: "dot"
-        showStats: true
         # widget: generate an API key in Immich (Account Settings → API Keys),
         # vault it as IMMICH_KEY + add immich_key to services.yml, then uncomment
         # widget:
@@ -270,11 +292,36 @@
         #   key: "{{ '{{ immich_key }}' }}"  # un-escape when enabling
         #   version: 2
 
-- AI:
-    - MCP Server:
-        icon: sh-investbrain
-        description: Magi
+- Stato:
+    - Host:
+        icon: beszel.png
+        href: http://{{ inventory_hostname }}:8090
+        widget:
+          type: beszel
+          url: http://beszel:8090
+          username: "{{ beszel_user }}"
+          password: "{{ beszel_password }}"
+          systemId: "{{ beszel_sid }}"
+          version: 2
+          fields: ["cpu", "memory", "disk", "network"]
+    - Aggiornamenti:
+        icon: sh-wud.png
+        href: http://{{ inventory_hostname }}:3004
+        widget:
+          type: whatsupdocker
+          url: http://wud:3000
+          username: "{{ wud_user }}"
+          password: "{{ wud_password }}"
+{% for group, rows in server_groups.items() %}
+
+- {{ group }}:
+{% for name, icon, container, href in rows %}
+    - {{ name }}:
+        icon: {{ icon }}
+{% if href %}
+        href: {{ href }}
+{% endif %}
         server: server-docker
-        container: mymcp
-        statusStyle: "dot"
-        showStats: true
+        container: {{ container }}
+{% endfor %}
+{% endfor %}

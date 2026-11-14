@@ -1,3 +1,25 @@
+## [2026-11-14 23:21] Push Summary
+
+### Conversation Context
+Homepage gets a new look, "Grafite", chosen in a design session from mockups modelled on the GexZ dashboard: graphite cards, colour only for state, JetBrains Mono for names and numbers, and the cyberpunk background kept at low opacity. Christian opens it from the home PC only, so the layout targets a wide screen. The page now has three tabs. Home holds a launcher with the six apps he opens daily, and three columns of panels: the Mealie meal plan and the Spesatracker shopping list (both read through `customapi`), the Sonarr and Radarr calendar, Google Calendar through its secret iCal address, Google News, and a TradingView market chart. Media holds the widgets of the *arr and library apps. Server holds the Beszel and WUD widgets and a status row for every container. Jellyfin, Sonarr, Radarr, Mealie and Spesatracker left the launcher because their panels already sit below it. The header shows CPU, memory, root disk and temperature from the `resources` widget, with the date in amber and the weather in light blue.
+
+The market chart is a TradingView widget in an `iframe`. Homepage's `stocks` widget uses Finnhub, whose free plan covers only US listings according to the third-party sources we found (no primary source), and Christian wanted a chart. TradingView has no Borsa Italiana data, so SWDA and AGGH appear as their Xetra listings `EUNL` and `EUNA`, matched by ISIN, next to XEON, FTSE MIB, EUR/USD and gold, with a three-month default range.
+
+The Jellyfin widget showed "API Error" because Jellyfin 10.12 needs `version: 2`; it now reads the library. Google Calendar's iCal address lives in the vault as `HOMEPAGE_GCAL_ICAL_URL`. An empty `bookmarks.yaml` stops Homepage from writing its sample bookmarks. The Server tab rows come from a list at the top of `services.yaml.j2`, which the add-service skill now describes, together with the CDN check for icon names that caught a broken Airflow icon. Everything was checked in a throwaway Homepage container on port 3010 before Christian deployed. FantaQuoggio v1.1.0 was already running on the server and is recorded here.
+
+### Commits
+1. `feat(containers): FantaQuoggio v1.1.0`
+   - `group_vars/all/services.yml`: `fantaquoggio_version` 1.1.0
+2. `feat(homepage): Grafite layout in three tabs with panels and external sources`
+   - `roles/containers/templates/services.yaml.j2`: Home, Media and Server groups; `customapi`, `calendar`, `feed` and `iframe` panels; Jellyfin `version: 2`; Server rows from `server_groups`
+   - `roles/containers/files/homepage_config/`: `settings.yaml` (tabs, layout, boxed header), `widgets.yaml` (title, search, date, weather, resources), `custom.css` (Grafite), `bookmarks.yaml` (empty)
+   - `group_vars/all/services.yml`: `homepage_gcal_ical_url` from the vault
+   - `README.md`: Homepage row
+   - `.claude/skills/add-service/SKILL.md`: step 6 rewritten for tabs, groups and icon names
+   - `CHANGELOG.md`: this entry
+
+---
+
 ## [2026-11-10 17:15] Push Summary
 
 ### Conversation Context

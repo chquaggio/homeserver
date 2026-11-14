@@ -106,35 +106,17 @@ If yes:
 
 Do NOT touch `vault.yml` content via the regular Edit tool — it's encrypted. Use `ansible-vault edit` and have the user do it interactively if needed.
 
-### Step 6 — Homepage tile (if applicable)
+### Step 6 — Homepage entries
 
-Ask: "Does this service have a UI worth surfacing on the homepage dashboard?"
+Homepage has three tabs (Home, Media, Server), set by `layout` in `roles/containers/files/homepage_config/settings.yaml`. Every entry goes in `roles/containers/templates/services.yaml.j2`.
 
-If yes, ask which group:
-- **Utilities** — generic tools, dashboards
-- **Arr** — *arr stack, downloaders
-- **Media** — media playback/management
-- **AI** — LLM-related tools
+1. **Server tab, always.** Append `["<Name>", "<icon>", "<container_name>", <href or none>]` to the fitting group of `server_groups` at the top of the template (Utility, Infrastruttura, Download, Media server). The loop renders it as a status row.
+2. **Home launcher, if the user opens it daily.** Ask. If yes, add an entry to the `App` group with `icon`, `href`, `server: server-docker` and `container`, and no widget.
+3. **Widget card, if Homepage has a widget for the service.** Ask where it belongs: a Home column (`Casa`, `Media`, `Fuori`) or the Media tab (`Arr`, `Libreria`). The card carries `icon`, `href`, `description`, `server`, `container` and the `widget` block; a key comes from Step 5.
 
-Append a tile to `roles/containers/templates/services.yaml.j2` under the chosen group:
+Group names are unique across tabs. A new group needs a `layout` entry with its `tab`, otherwise it lands on every tab.
 
-```yaml
-    - <Name>:
-        icon: <name>.png
-        href: http://{{ inventory_hostname }}:<port>
-        description: <short description>
-        server: server-docker
-        container: <name>
-        statusStyle: "dot"
-        showStats: true
-        # widget block only if a homepage widget exists for this service
-        # widget:
-        #   type: <type>
-        #   url: http://<name>:<internal-port>
-        #   key: "{{ <name>_key }}"
-```
-
-The user is responsible for adding the `<name>.png` icon to `roles/containers/files/homepage_config/` — mention this.
+Icons resolve by name from a CDN: `<name>.png` from homarr-labs dashboard-icons, `sh-<name>` from selfh.st, `mdi-<name>` from Material Design Icons. A wrong name renders a broken image, so check it first: `curl -s -o /dev/null -w '%{http_code}' https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/<name>.png` must print `200`.
 
 ### Step 7 — Verify
 
@@ -170,6 +152,5 @@ If it passes, you're done. Output to the user:
 - [ ] `roles/containers/tasks/main.yml` — `import_tasks: <name>.yml` added
 - [ ] `group_vars/all/vault.yml` — secret added (if applicable)
 - [ ] `group_vars/all/services.yml` — secret ref added (if applicable)
-- [ ] `roles/containers/templates/services.yaml.j2` — homepage tile (if applicable)
-- [ ] `roles/containers/files/homepage_config/<name>.png` — icon (user adds manually)
+- [ ] `roles/containers/templates/services.yaml.j2` — `server_groups` row; launcher and widget card if applicable
 - [ ] `ansible-playbook --syntax-check site.yml` passes
