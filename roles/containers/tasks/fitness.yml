@@ -1,0 +1,21 @@
+---
+- name: Configure fitness service
+  ansible.builtin.set_fact:
+    fitness_service:
+      name: fitness
+      image: ghcr.io/chquaggio/fitness:latest
+      container_name: fitness
+      restart: unless-stopped
+      environment:
+        - "TZ={{ tz }}"
+        - "VAPID_PRIVATE_KEY={{ fitness_vapid_private_key }}"
+        # Contact URL in the VAPID claims, which the push services read
+        - "VAPID_SUBJECT=https://fitness.{{ public_domain }}"
+      # No published port: the Secure session cookie and Web Push need HTTPS,
+      # which only the tunnel provides, at fitness.<public_domain>
+      volumes:
+        - ./fitness/data:/app/data
+      labels:
+        - "wud.link.changelog=https://github.com/chquaggio/quoggioai/commits/main/projects/fitness"
+      networks:
+        - qnet

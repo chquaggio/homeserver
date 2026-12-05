@@ -91,6 +91,7 @@ Each service is defined in `roles/containers/tasks/<service>.yml`. Where the hos
 | **Karutuogg** | `:8410→8000` | Discord card-game bot with a companion web app, split into `karutuogg-web` and `karutuogg-bot` |
 | **MyMCP** | `:7000` | Personal MCP (Model Context Protocol) server |
 | **FantaQuoggio** | none | Fantacalcio auction copilot and lineup advisor, described under [FantaQuoggio](#fantaquoggio) |
+| **Fitness** | none | PWA in which three friends log ten minutes of exercise a day, with push notifications, from `projects/fitness` in `chquaggio/quoggioai`. It publishes no port, because its session cookie and Web Push need the HTTPS that the tunnel provides. Accounts are created with `docker exec fitness fitness add-user <username> <Nome>` |
 
 ### Infrastructure
 
@@ -169,11 +170,12 @@ In the first stage, sidecar containers write consistent snapshots of the databas
 
 In the second stage, Zerobyte copies directories to an S3 bucket with restic. `zerobyte.yml` mounts the candidate directories into the Zerobyte container under `/containers/…`, while the backup plan, which decides which of them are copied and when, is configured in the Zerobyte UI and is not part of this repository. Mounting a new directory therefore makes it selectable in the UI without adding it to the backup.
 
-The plan runs every Sunday at 04:00 and keeps the last 3 snapshots. It covers the configuration directories of Actual Budget, Jellyfin, Seerr, Mealie, Trilium, Sonarr, Radarr, Prowlarr, Bazarr and qBittorrent, and it is limited to them so that the repository in the bucket stays within a few gigabytes.
+The plan runs every Sunday at 04:00 and keeps the last 3 snapshots. It covers the configuration directories of Actual Budget, Jellyfin, Seerr, Mealie, Trilium, Sonarr, Radarr, Prowlarr, Bazarr and qBittorrent, plus the Fitness SQLite database, and it is limited to them so that the repository in the bucket stays within a few gigabytes.
 
 | Data | Local snapshot | Copied to S3 |
 |---|---|---|
 | Configuration of the ten apps listed above | none | weekly |
+| Fitness database | none | weekly |
 | Postgres databases, Immich's included | daily dump | no |
 | Vaultwarden vault | daily snapshot | no |
 | Photos (`/mnt/das/immich`) and media | none | no |

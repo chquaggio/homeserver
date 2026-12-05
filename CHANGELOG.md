@@ -1,3 +1,29 @@
+## [2026-12-05 23:18] Push Summary
+
+### Conversation Context
+Fitness joins the stack: a PWA, built from `projects/fitness` in `chquaggio/quoggioai`, in which three friends log ten minutes of exercise a day and receive a reminder by Web Push at 21:00. It publishes no port and is reached through the tunnel at `fitness.<public_domain>`, because its Secure session cookie and Web Push both need HTTPS. Its VAPID private key, which signs the push messages, comes from the vault as `VAPID_PVT`; the app derives the public half itself. Its SQLite database is mounted into Zerobyte and added to the weekly S3 plan: the app writes only on user actions and at the 21:00 reminder, so the 04:00 run copies a quiet file. Accounts are created with `docker exec fitness fitness add-user`.
+
+FantaQuoggio v1.17.0 sends Web Push notifications with the same VAPID key pair and receives its public URL for the links inside them. VibraVid v1.5.1 adds options that the template now sets explicitly, among them `max_retry_attempts = 5`: polling drops an item after five failed daily passes, which the 30-hour torrent delay already covers. On Homepage, the news feed moved to the Casa column and the calendar shows a month.
+
+### Commits
+1. `feat(containers): FantaQuoggio v1.17.0 with Web Push`
+   - `group_vars/all/services.yml`: `fantaquoggio_version` 1.17.0
+   - `roles/containers/tasks/fantaquoggio.yml`: `FQ_VAPID_PUBLIC_KEY`, `FQ_VAPID_PRIVATE_KEY`, `FQ_PUBLIC_URL`
+2. `feat(containers): VibraVid v1.5.1, config aligned to the new options`
+   - `roles/containers/tasks/vibravid.yml`: image v1.5.1
+   - `roles/containers/templates/vibravid_config.toml.j2`: new 1.5 options, `max_retry_attempts`
+3. `feat(homepage): news moved to the Casa column, calendar in month view`
+   - `roles/containers/templates/services.yaml.j2`: Notizie panel, calendar `view: monthly`
+4. `feat(containers): Fitness`
+   - `roles/containers/tasks/fitness.yml`, `roles/containers/tasks/main.yml`: the service
+   - `group_vars/all/services.yml`: `fitness_vapid_private_key` from the vault
+   - `roles/containers/tasks/zerobyte.yml`: `./fitness/data` mount
+   - `roles/containers/templates/services.yaml.j2`: Fitness tile in the Server tab
+   - `README.md`: service row, Backups; `docs/architecture.drawio`: tunnelled box
+   - `CHANGELOG.md`: this entry
+
+---
+
 ## [2026-11-14 23:21] Push Summary
 
 ### Conversation Context

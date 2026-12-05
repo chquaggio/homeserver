@@ -22,6 +22,9 @@
         # metadata.db is a live SQLite file, so it needs a consistent snapshot
         # rather than a file copy — not solved yet.
         - ./calibre-web-automated/config:/containers/calibre-web-automated
+        # Live SQLite file: the app writes only on user actions and at the 21:00
+        # reminder, so the 04:00 run copies a quiet file
+        - ./fitness/data:/containers/fitness
         - ./homepage/config:/containers/homepage
         - ./jellyfin/config:/containers/jellyfin
         - ./jellyseerr/config:/containers/jellyseer

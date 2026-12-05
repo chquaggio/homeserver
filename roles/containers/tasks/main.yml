@@ -7,6 +7,7 @@
 - ansible.builtin.import_tasks: cloudflared.yml
 - ansible.builtin.import_tasks: db.yml
 - ansible.builtin.import_tasks: fantaquoggio.yml
+- ansible.builtin.import_tasks: fitness.yml
 - ansible.builtin.import_tasks: gluetun.yml
 - ansible.builtin.import_tasks: wud.yml
 - ansible.builtin.import_tasks: flaresolverr.yml
