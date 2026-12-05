@@ -131,6 +131,14 @@
               service_group: Media
               service_name: Radarr
               color: amber
+    - Notizie:
+        icon: mdi-newspaper-variant-outline
+        href: https://news.google.com/?hl=it&gl=IT&ceid=IT:it
+        widget:
+          type: feed
+          url: https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it
+          maxItems: 6
+          images: false
 
 - Media:
     - Jellyfin:
@@ -183,7 +191,7 @@
         icon: mdi-calendar
         widget:
           type: calendar
-          view: agenda
+          view: monthly
           maxEvents: 5
           showTime: true
           timezone: Europe/Rome
@@ -192,14 +200,6 @@
               name: Google Calendar
               url: "{{ homepage_gcal_ical_url }}"
               color: zinc
-    - Notizie:
-        icon: mdi-newspaper-variant-outline
-        href: https://news.google.com/?hl=it&gl=IT&ceid=IT:it
-        widget:
-          type: feed
-          url: https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it
-          maxItems: 6
-          images: false
     - Borsa:
         icon: mdi-chart-line
         widget:
