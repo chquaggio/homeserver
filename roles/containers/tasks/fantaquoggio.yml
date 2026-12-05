@@ -107,7 +107,7 @@
         - "FQ_SMTP_USER={{ fantaquoggio_smtp_user }}"
         - "FQ_SMTP_PASSWORD={{ fantaquoggio_smtp_password }}"
         - "FQ_EMAILS_FROM={{ fantaquoggio_emails_from }}"
-        - "FQ_VAPID_PUBLIC_KEY={{ VAPID_PUB | default('') }}"
+        - "FQ_VAPID_PUBLIC_KEY={{ fantaquoggio_vapid_public_key }}"
       read_only: true
       tmpfs:
         - /tmp
@@ -137,7 +137,7 @@
       - "FQ_TELEGRAM_BOT_TOKEN={{ telegram_token }}"
       - "FQ_TELEGRAM_CHAT_ID={{ telegram_chat_id }}"
       - "FQ_PUBLIC_URL={{ fantaquoggio_url }}"
-      - "FQ_VAPID_PRIVATE_KEY={{ VAPID_PVT | default('') }}"
+      - "FQ_VAPID_PRIVATE_KEY={{ fantaquoggio_vapid_private_key }}"
     fantaquoggio_airflow_base: &airflow
       image: "ghcr.io/chquaggio/fantaquoggio-airflow:v{{ fantaquoggio_version }}"
       user: "{{ puid }}:0"

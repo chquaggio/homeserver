@@ -1,3 +1,16 @@
+## [2026-12-05 23:25] Push Summary
+
+### Conversation Context
+FantaQuoggio read its VAPID key pair straight from the vault with `default('')`, so a missing key left it running without Web Push and no error at deploy time. It now reads `fantaquoggio_vapid_public_key` and `fantaquoggio_vapid_private_key` from `group_vars`, like its other secrets and like Fitness, which shares the pair, and a missing key fails the deploy. `check_vault_keys.py` now counts `VAPID_PUB` as referenced.
+
+### Commits
+1. `refactor(containers): FantaQuoggio VAPID keys through group_vars`
+   - `group_vars/all/services.yml`: `fantaquoggio_vapid_public_key`, `fantaquoggio_vapid_private_key`
+   - `roles/containers/tasks/fantaquoggio.yml`: reads them, no empty default
+   - `CHANGELOG.md`: this entry
+
+---
+
 ## [2026-12-05 23:18] Push Summary
 
 ### Conversation Context

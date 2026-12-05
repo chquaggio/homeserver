@@ -105,6 +105,9 @@ fantaquoggio_rapidapi_key: "{{ FQ_RAPIDAPI_KEY }}"
 fantaquoggio_airflow_jwt_secret: "{{ FQ_AIRFLOW_JWT_SECRET }}"
 fantaquoggio_airflow_fernet_key: "{{ FQ_AIRFLOW_FERNET_KEY }}"
 fantaquoggio_airflow_ui_password: "{{ FQ_AIRFLOW_UI_PASSWORD }}"
+# Web Push key pair, shared with Fitness
+fantaquoggio_vapid_public_key: "{{ VAPID_PUB }}"
+fantaquoggio_vapid_private_key: "{{ VAPID_PVT }}"
 # Amazon SES over SMTP (eu-west-1); empty until the account exists
 fantaquoggio_smtp_host: "{{ FQ_SMTP_HOST | default('') }}"
 fantaquoggio_smtp_user: "{{ FQ_SMTP_USER | default('') }}"
