@@ -3,7 +3,7 @@
   ansible.builtin.set_fact:
     vibravid_service:
       name: vibravid
-      image: ghcr.io/astraelabs/vibravid:v1.4.8
+      image: ghcr.io/astraelabs/vibravid:v1.5.1
       container_name: vibravid
       ports:
         - "8001:8000"

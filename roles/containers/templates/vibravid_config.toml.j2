@@ -1,5 +1,6 @@
 [DEFAULT]
 log_level = "INFO"
+log_retention_days = 7
 close_console = true
 show_message = true
 fetch_domain_online = true
@@ -12,6 +13,7 @@ wvd_dir = ""
 prd_dir = ""
 metadata_provider = "tmdb,imdb"
 tui_images = "auto"
+gui_language = "auto"
 
 [OUTPUT]
 root_path = "Video"
@@ -46,6 +48,8 @@ token_refresh_stall_rounds = 3
 embed_poster = false
 write_sidecars = false
 cleanup_tmp_folder = true
+keep_tmp_on_error = false
+temp_root = ""
 
 [CODEC]
 dv_auto = true
@@ -57,13 +61,12 @@ param_video = ["-c:v", "libx265", "-crf", "28", "-preset", "medium"]
 param_audio = ["-c:a", "libopus", "-b:a", "128k"]
 param_song = []
 param_final = ["-c", "copy"]
-audio_order = []
-subtitle_order = []
 subtitle_disposition_language = "it-it_forced"
 merge_audio = true
 merge_subtitle = true
 force_subtitle = "auto"
 mux_dtsx = false
+normalize_timestamps = true
 extension = "mkv"
 
 [REQUESTS]
@@ -86,6 +89,10 @@ log_engine_output = false
 [DRM.vault.default]
 url = "https://drm-db.server66.workers.dev"
 token = ""
+track_downloads = true
+
+[DRM.vault.local]
+enabled = false
 
 [HOOKS]
 pre_run = []
@@ -108,6 +115,8 @@ enable_radarr_webhook = false
 polling_interval = 86400
 full_resync_interval = 86400
 max_concurrent_downloads = 2
+{# Polling drops an item after 5 failed daily passes; the 30h torrent delay covers it. #}
+max_retry_attempts = 5
 webhook_priority_enabled = true
 native_webhook_priority_window_seconds = 120
 seerr_fallback_delay_seconds = 20
