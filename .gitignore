@@ -1,4 +1,3 @@
-group_vars/all/vault.yml
 .vault_pass
 .claude/settings.local.json
 

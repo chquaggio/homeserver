@@ -1,3 +1,18 @@
+## [2026-12-05 23:40] Push Summary
+
+### Conversation Context
+The vault existed only on the control machine, so losing that machine lost the secrets, and a copy in Vaultwarden would have been a second source of truth to keep in step by hand, stored on the very server it rebuilds (Vaultwarden snapshots do not reach S3). `group_vars/all/vault.yml` is now committed, encrypted with ansible-vault, and only `.vault_pass` lives outside the repository, in Vaultwarden. Before the first commit Christian rekeyed the vault from an 11-character password to a random 32-byte one: a public ciphertext can be attacked offline for ever, and `$ANSIBLE_VAULT;1.1` derives its key with a light PBKDF2, so the password carries all the strength. CI keeps its throwaway `.vault_pass`: ansible-lint skips the file it cannot decrypt and no other check reads it.
+
+### Commits
+1. `feat: vault committed encrypted, its password kept in Vaultwarden`
+   - `.gitignore`: `group_vars/all/vault.yml` no longer ignored
+   - `group_vars/all/vault.yml`: added, rekeyed
+   - `README.md`: Usage and rebuild step 2
+   - `.github/workflows/lint.yml`: comment on the throwaway password
+   - `CHANGELOG.md`: this entry
+
+---
+
 ## [2026-12-05 23:25] Push Summary
 
 ### Conversation Context
