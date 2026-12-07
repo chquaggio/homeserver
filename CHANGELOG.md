@@ -1,3 +1,26 @@
+## [2026-12-07 10:57] Push Summary
+
+### Conversation Context
+FantaQuoggio's CI had used 90% of the account's GitHub Actions minutes, so its jobs move to a self-hosted runner on the server. CI jobs run third-party code (npm, PyPI, Renovate updates) that can be root in its container, so the runner gets two boundaries: it runs under Sysbox with a Docker daemon of its own, instead of the host socket or a privileged container, and the fine-grained token that may register runners stays in a sidecar, `github-runner-token`, which hands the runner only the hour-long registration token. The runner is ephemeral, on its own `ci` network off `qnet`, capped at 2 CPUs and 5 GB. Installing Sysbox needed two fixes to the `docker` role. The installer restarts Docker, which it refuses with containers present unless `daemon.json` sets `bip` and `default-address-pools`, and its own bip (172.20.0.1/16) would land on a compose network; the role now writes Docker's default values plus the runtime and reloads Docker, which keeps containers running. The package declares `fuse` but `sysbox-fs` runs `fusermount3`; installing `fuse` 2 removed `fuse3` and `ntfs-3g` on the server, so the role installs `fuse3` and both were reinstalled. The token was printed in a session transcript during the setup and has been rotated. The second commit pins FantaQuoggio 1.19.1, already deployed.
+
+### Commits
+1. `feat(containers): self-hosted GitHub runner for FantaQuoggio, under Sysbox`
+   - `roles/docker/tasks/main.yml`: `daemon.json` with Docker's defaults and the Sysbox runtime, Sysbox and its dependencies
+   - `roles/docker/handlers/main.yml`: Reload Docker
+   - `roles/containers/tasks/github-runner.yml`: the runner and its token sidecar
+   - `roles/containers/files/github-runner/token.py`: renews the registration token every 50 minutes
+   - `roles/containers/tasks/main.yml`: imports it
+   - `roles/containers/templates/compose.yml.j2`: network `ci`
+   - `roles/containers/templates/services.yaml.j2`: Homepage tile
+   - `group_vars/all/services.yml`, `group_vars/all/vault.yml`: `github_runner_pat`
+   - `README.md`: docker role, service rows, GitHub runner section, `ci` network
+   - `docs/architecture.drawio`: CI box and legend entry
+2. `chore(containers): FantaQuoggio 1.19.1`
+   - `group_vars/all/services.yml`: `fantaquoggio_version`
+   - `CHANGELOG.md`: this entry
+
+---
+
 ## [2026-12-05 23:40] Push Summary
 
 ### Conversation Context
