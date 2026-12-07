@@ -63,6 +63,11 @@
           <mxGeometry x="600" y="1680" width="380" height="200" as="geometry"/>
         </mxCell>
 
+        <!-- ===== CI ===== -->
+        <mxCell id="runner" value="Docker network &lt;b&gt;ci&lt;/b&gt; — not on qnet, reaches no app&lt;br&gt;&lt;br&gt;&lt;b&gt;github-runner&lt;/b&gt; (runtime sysbox-runc, 2 CPU / 5 GB)&lt;br&gt;ephemeral; its own Docker daemon, no host socket&lt;br&gt;&lt;b&gt;github-runner-token&lt;/b&gt; holds the PAT, renews the registration token&lt;br&gt;outbound HTTPS to GitHub, no published port" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1680" width="620" height="200" as="geometry"/>
+        </mxCell>
+
         <!-- ===== Storage ===== -->
         <mxCell id="compose" value="&lt;b&gt;/opt/docker/compose&lt;/b&gt;&lt;br&gt;compose.yml rendered by Ansible&lt;br&gt;per-service config/data dirs&lt;br&gt;Postgres dumps + vault snapshots (daily)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=18;" vertex="1" parent="1">
           <mxGeometry x="1660" y="1680" width="440" height="200" as="geometry"/>
@@ -93,8 +98,8 @@
         <mxCell id="s3" value="&lt;b&gt;S3 bucket&lt;/b&gt;&lt;br&gt;restic repository (Zerobyte)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=18;" vertex="1" parent="1">
           <mxGeometry x="40" y="1560" width="400" height="120" as="geometry"/>
         </mxCell>
-        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&lt;br&gt;red — reachable from the internet, or root-equivalent&lt;br&gt;green — LAN + tailnet only&lt;br&gt;orange — Docker API path / Cloudflare&lt;br&gt;purple — data at rest&lt;br&gt;blue — trusted networks and host services&lt;br&gt;lilac — VPN path (gluetun, Proton), qbittorrent only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=16;align=left;spacingLeft=16;" vertex="1" parent="1">
-          <mxGeometry x="40" y="1720" width="400" height="260" as="geometry"/>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;&lt;br&gt;red — reachable from the internet, or root-equivalent&lt;br&gt;green — LAN + tailnet only&lt;br&gt;orange — Docker API path / Cloudflare&lt;br&gt;purple — data at rest&lt;br&gt;blue — trusted networks and host services&lt;br&gt;lilac — VPN path (gluetun, Proton), qbittorrent only&lt;br&gt;grey — third-party code, isolated (CI jobs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=16;align=left;spacingLeft=16;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1720" width="400" height="290" as="geometry"/>
         </mxCell>
 
         <!-- ===== Edges ===== -->

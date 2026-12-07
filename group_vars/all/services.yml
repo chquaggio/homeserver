@@ -24,6 +24,9 @@ db_user: "{{ DB_USER }}"
 # Fitness (Web Push signing key; the app derives the public half, VAPID_PUB)
 fitness_vapid_private_key: "{{ VAPID_PVT }}"
 
+# GitHub runner (fine-grained token for chquaggio/fantaquoggio, Administration: read and write)
+github_runner_pat: "{{ GITHUB_RUNNER_PAT }}"
+
 # Homepage
 homepage_gcal_ical_url: "{{ HOMEPAGE_GCAL_ICAL_URL }}"
 

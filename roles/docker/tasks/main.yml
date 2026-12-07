@@ -28,6 +28,67 @@
       - docker-compose-plugin
     state: present
 
+# Docker's own defaults written out, plus the Sysbox runtime. The Sysbox installer restarts
+# Docker, which it refuses to do with containers present, unless 'bip' and
+# 'default-address-pools' are already set; the values below are those Docker uses without
+# a daemon.json, so the compose networks keep their subnets across a restart. Sysbox's own
+# bip, 172.20.0.1/16, would land on a compose network. A change here reloads Docker
+# (SIGHUP), which leaves the containers running.
+- name: Configure the Docker daemon
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    mode: '0644'
+    content: "{{ docker_daemon | to_nice_json(indent=4) }}\n"
+  vars:
+    docker_daemon:
+      bip: 172.17.0.1/16
+      default-address-pools:
+        - {base: 172.17.0.0/16, size: 16}
+        - {base: 172.18.0.0/16, size: 16}
+        - {base: 172.19.0.0/16, size: 16}
+        - {base: 172.20.0.0/16, size: 16}
+        - {base: 172.21.0.0/16, size: 16}
+        - {base: 172.22.0.0/16, size: 16}
+        - {base: 172.23.0.0/16, size: 16}
+        - {base: 172.24.0.0/16, size: 16}
+        - {base: 172.25.0.0/16, size: 16}
+        - {base: 172.26.0.0/16, size: 16}
+        - {base: 172.27.0.0/16, size: 16}
+        - {base: 172.28.0.0/16, size: 16}
+        - {base: 172.29.0.0/16, size: 16}
+        - {base: 172.30.0.0/16, size: 16}
+        - {base: 172.31.0.0/16, size: 16}
+        - {base: 192.168.0.0/16, size: 20}
+      runtimes:
+        sysbox-runc:
+          path: /usr/bin/sysbox-runc
+  notify: Reload Docker
+
+# Sysbox runs the CI runner and its own Docker daemon in an unprivileged container, so a
+# job's code never reaches the host's Docker (containers/tasks/github-runner.yml).
+# The package declares 'fuse', but sysbox-fs runs fusermount3: fuse3 provides 'fuse' and
+# brings it. The fuse 2 package would remove fuse3 and, with it, ntfs-3g.
+- name: Install Sysbox dependencies
+  ansible.builtin.apt:
+    name:
+      - jq
+      - fuse3
+      - lsb-release
+      - rsync
+      - iptables
+    state: present
+
+- name: Download Sysbox
+  ansible.builtin.get_url:
+    url: https://github.com/nestybox/sysbox/releases/download/v0.7.2/sysbox-ce_0.7.2.linux_amd64.deb
+    dest: /var/cache/sysbox-ce_0.7.2.linux_amd64.deb
+    checksum: sha256:50cde0e1124c2f028792ca66ab6b3949730ec38768dca1ef93d669802275ddd9
+    mode: '0644'
+
+- name: Install Sysbox
+  ansible.builtin.apt:
+    deb: /var/cache/sysbox-ce_0.7.2.linux_amd64.deb
+
 - name: Add user to docker group
   ansible.builtin.user:
     name: "{{ ansible_user }}"

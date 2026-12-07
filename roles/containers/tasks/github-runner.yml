@@ -1,0 +1,91 @@
+---
+# A self-hosted GitHub Actions runner for chquaggio/fantaquoggio, whose CI would otherwise
+# spend the account's Actions minutes. CI jobs run code that arrives with third-party
+# dependencies, so the runner never touches the host's Docker: it runs under Sysbox (the
+# `docker` role installs it), an unprivileged system container with a Docker daemon of its
+# own. It is ephemeral: it takes one job, exits, and Docker starts a fresh one. The token
+# that may register runners stays in github-runner-token; the runner reads only the
+# hour-long registration token that sidecar renews.
+- name: Setup GitHub runner directory
+  ansible.builtin.file:
+    path: "{{ docker_compose_dir }}/github-runner"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    state: directory
+
+- name: Copy the GitHub runner token script
+  ansible.builtin.copy:
+    src: github-runner/token.py
+    dest: "{{ docker_compose_dir }}/github-runner/token.py"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: "0644"
+
+- name: Configure GitHub runner token sidecar
+  ansible.builtin.set_fact:
+    github_runner_token_service:
+      name: github-runner-token
+      image: python:3.13-alpine
+      container_name: github-runner-token
+      command: ["python", "/token.py"]
+      environment:
+        - RUNNER_REPO=chquaggio/fantaquoggio
+        - "GITHUB_PAT={{ github_runner_pat }}"
+      volumes:
+        - ./github-runner/token.py:/token.py:ro
+        - ./github-runner/tokens:/tokens
+      healthcheck:
+        test: ["CMD", "test", "-s", "/tokens/token"]
+        interval: 10s
+        timeout: 5s
+        retries: 3
+        start_period: 10s
+      deploy:
+        resources:
+          limits:
+            memory: 64m
+      networks:
+        - ci
+      restart: unless-stopped
+
+# The 2-CPU, 5 GB cap leaves the host's other services room on a 4-core, 15 GB machine; a
+# CI run is slower than on GitHub's 4-vCPU runners. Tune it from Beszel's graphs.
+- name: Configure GitHub runner
+  ansible.builtin.set_fact:
+    github_runner_service:
+      name: github-runner
+      image: myoung34/github-runner:2.338.2-ubuntu-noble
+      container_name: github-runner
+      runtime: sysbox-runc
+      depends_on:
+        github-runner-token:
+          condition: service_healthy
+      # The image takes the registration token from RUNNER_TOKEN; it is read from the
+      # sidecar's file at every start, so each ephemeral runner gets a valid one.
+      entrypoint:
+        - /bin/bash
+        - -c
+        - 'RUNNER_TOKEN="$$(cat /tokens/token)" exec /entrypoint.sh "$$@"'
+        - "--"
+      command: ["./bin/Runner.Listener", "run", "--startuptype", "service"]
+      environment:
+        - REPO_URL=https://github.com/chquaggio/fantaquoggio
+        - RUNNER_SCOPE=repo
+        - RUNNER_NAME_PREFIX=homeserver
+        - LABELS=homeserver
+        - EPHEMERAL=true
+        - START_DOCKER_SERVICE=true
+        - DISABLE_AUTO_UPDATE=true
+        - UNSET_CONFIG_VARS=true
+      volumes:
+        - ./github-runner/tokens:/tokens:ro
+      deploy:
+        resources:
+          limits:
+            cpus: "2"
+            memory: 5g
+      labels:
+        - "wud.link.changelog=https://github.com/myoung34/docker-github-actions-runner/releases"
+      networks:
+        - ci
+      restart: unless-stopped

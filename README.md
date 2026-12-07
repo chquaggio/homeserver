@@ -51,7 +51,7 @@ The server is a Beelink mini PC with 4 cores and 15 GB of RAM that runs Ubuntu 2
 | Role | What it configures |
 |---|---|
 | `common` | Base packages, Node, Homebrew and the dotfiles from `chquaggio/dotfiles`, whose restore script runs only when the clone brings in new commits, followed by the UFW rules and an sshd configuration that refuses root logins |
-| `docker` | Docker Engine and the Compose plugin from Docker's apt repository, and the membership of the user in the `docker` group |
+| `docker` | Docker Engine and the Compose plugin from Docker's apt repository, the membership of the user in the `docker` group, and Sysbox, the runtime of the GitHub runner |
 | `system` | The fstab entry that mounts the enclosure at `/mnt/das`, with a check that fails the run if the path is not a mountpoint afterwards, and Neovim |
 | `containers` | The Compose file and the containers, as described under [How the stack is rendered](#how-the-stack-is-rendered) |
 
@@ -104,8 +104,16 @@ Each service is defined in `roles/containers/tasks/<service>.yml`. Where the hos
 | **beszel-agent** | none (host network) | Collector of host, container and S.M.A.R.T. metrics for Beszel. It runs on the host network and mounts the Docker socket directly, because metrics read through a proxy or a bridge network would be incomplete |
 | **Zerobyte** | `:4096` | Scheduler and web UI for the restic backups to S3 |
 | **vaultwarden-backup** | none | Nightly `sqlite3 .backup` snapshot of the vault |
+| **github-runner** | none | Self-hosted GitHub Actions runner for `chquaggio/fantaquoggio`, labelled `homeserver`, described under [GitHub runner](#github-runner) |
+| **github-runner-token** | none | Sidecar that holds the token allowed to register runners and renews the runner's registration token |
 
 Image pulls from the GitHub Container Registry are authenticated by `ghcr_login.yml`, which is a login task and defines no container.
+
+#### GitHub runner
+
+The runner takes FantaQuoggio's CI jobs off GitHub's hosted runners, whose minutes the account's plan caps. A CI job runs code that arrives with third-party dependencies (npm, PyPI, Renovate's updates) and can be root inside the runner's container, so two boundaries keep it from the rest of the server. The runner runs under Sysbox, an unprivileged system container with a Docker daemon of its own: the jobs that build images or start a test Postgres use that daemon and never see the host's containers or socket. It is ephemeral, so it takes one job, exits, and Docker starts a clean one. The fine-grained token that may register runners, which needs the repository's Administration permission, stays in `github-runner-token`; the runner reads only the registration token that sidecar renews every 50 minutes, which can register a runner and nothing else. The runner is capped at 2 CPUs and 5 GB, so a CI run is slower than on GitHub's runners.
+
+The token is `GITHUB_RUNNER_PAT` in the vault: a fine-grained personal access token restricted to `chquaggio/fantaquoggio` with the permission Administration: read and write. A workflow job reaches the runner with `runs-on: [self-hosted, homeserver]`.
 
 ### Databases
 
@@ -153,6 +161,7 @@ Apps talk to each other on the shared network `qnet`. Databases and caches join 
 | `karutuogg` | yes | `karutuogg-postgres`, `karutuogg-db-backup`, the two Karutuogg app containers |
 | `fantaquoggio` | yes | `fantaquoggio-postgres`, `fantaquoggio-db-backup`, the two one-shot containers, the app and the Airflow containers |
 | `docker-api` | yes | `socket-proxy`, Homepage, WUD |
+| `ci` | no | `github-runner`, `github-runner-token`, kept off `qnet` so a CI job reaches no app |
 
 ## Storage
 
