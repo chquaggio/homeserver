@@ -1,0 +1,15 @@
+[Unit]
+Description=GitHub Actions runner, a new container for every job
+After=docker.service
+Requires=docker.service
+
+[Service]
+WorkingDirectory={{ docker_compose_dir }}
+# A container left by a killed run would block the name.
+ExecStartPre=-/usr/bin/docker rm -f github-runner
+ExecStart=/usr/bin/docker compose run --rm --no-TTY --name github-runner github-runner
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

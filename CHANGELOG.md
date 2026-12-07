@@ -1,3 +1,17 @@
+## [2026-12-07 12:24] Push Summary
+
+### Conversation Context
+The first CI run on the self-hosted runner failed its App image build with "Cannot connect to the Docker daemon". The runner's log showed why: Docker's `restart: unless-stopped` restarted the same container after each job, filesystem included, and the stale `/var/run/docker.pid` named PID 141, which in the new container belonged to another process, so dockerd refused to start. It failed only when a PID was reused, which is why other jobs passed and the rerun did too. The same cause made the README's claim false: each job did not get a clean container, so a job could leave files, images or binaries for the next. A host unit, `github-runner.service`, now runs `docker compose run --rm` and starts a new container when the job's one exits; the compose service carries a profile, so `docker compose up` never starts it with a restart policy. A scratch project on the server showed that `docker compose up --remove-orphans`, which every deploy runs, leaves a `compose run` container of a profiled service running. The unit's first start removes the old container.
+
+### Commits
+1. `fix(containers): a new GitHub runner container for every job, started by systemd`
+   - `roles/containers/tasks/github-runner.yml`: the `runner` profile, no restart policy, the unit installed and started
+   - `roles/containers/templates/github-runner.service.j2`: the unit
+   - `README.md`: how the runner stays ephemeral
+   - `CHANGELOG.md`: this entry
+
+---
+
 ## [2026-12-07 10:57] Push Summary
 
 ### Conversation Context

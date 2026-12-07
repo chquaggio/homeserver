@@ -3,8 +3,10 @@
 # spend the account's Actions minutes. CI jobs run code that arrives with third-party
 # dependencies, so the runner never touches the host's Docker: it runs under Sysbox (the
 # `docker` role installs it), an unprivileged system container with a Docker daemon of its
-# own. It is ephemeral: it takes one job, exits, and Docker starts a fresh one. The token
-# that may register runners stays in github-runner-token; the runner reads only the
+# own. It is ephemeral: it takes one job and exits, and github-runner.service starts a new
+# container, so nothing a job leaves behind (files, images, a stale docker.pid) reaches the
+# next. A restart policy would restart the same container, its filesystem included. The
+# token that may register runners stays in github-runner-token; the runner reads only the
 # hour-long registration token that sidecar renews.
 - name: Setup GitHub runner directory
   ansible.builtin.file:
@@ -55,7 +57,8 @@
     github_runner_service:
       name: github-runner
       image: myoung34/github-runner:2.338.2-ubuntu-noble
-      container_name: github-runner
+      # Started only by github-runner.service, never by `docker compose up`.
+      profiles: ["runner"]
       runtime: sysbox-runc
       depends_on:
         github-runner-token:
@@ -88,4 +91,19 @@
         - "wud.link.changelog=https://github.com/myoung34/docker-github-actions-runner/releases"
       networks:
         - ci
-      restart: unless-stopped
+
+- name: Install the GitHub runner unit
+  ansible.builtin.template:
+    src: github-runner.service.j2
+    dest: /etc/systemd/system/github-runner.service
+    mode: "0644"
+  register: github_runner_unit
+
+# A restart stops a running job; a change to the service above needs none, since each job's
+# container is created from it.
+- name: Start the GitHub runner
+  ansible.builtin.systemd_service:
+    name: github-runner
+    enabled: true
+    state: "{{ 'restarted' if github_runner_unit.changed else 'started' }}"
+    daemon_reload: "{{ github_runner_unit.changed }}"
